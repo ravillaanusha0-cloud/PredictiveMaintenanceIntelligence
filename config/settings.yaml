@@ -1,0 +1,25 @@
+project:
+  name: "Predictive Maintenance Intelligence System"
+  version: "0.1.0"
+  environment: "development"
+
+simulator:
+  number_of_machines: 100
+  sampling_interval_seconds: 5
+  random_seed: 42
+
+# Illustrative simulator sanity bounds only. These are NOT certified operating limits.
+validation:
+  vibration_mm_s: [0, 100]
+  pressure_bar: [0, 1000]
+  rotational_speed_rpm: [0, 100000]
+  workload_pct: [0, 100]
+  machine_age_hours: [0, 1000000]
+
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  sample_dir: "data/sample"
+
+database:
+  url: "sqlite:///data/predictive_maintenance.db"
