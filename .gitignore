@@ -24,6 +24,7 @@ data/external/*
 !data/processed/.gitkeep
 !data/external/.gitkeep
 data/sample/*.csv
+!data/sample/sensor_readings.csv
 
 # Model and experiment artifacts
 models/registry/*
@@ -35,3 +36,4 @@ logs/
 *.log
 .DS_Store
 Thumbs.db
+
