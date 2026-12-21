@@ -1,7 +1,7 @@
 """Command-line entry point for the synthetic sensor simulator."""
 
 import argparse
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from src.data.export import export_readings_csv
 from src.data.simulator import IndustrialMachineSimulator
@@ -25,7 +25,7 @@ def main() -> None:
         number_of_machines=args.machines,
         sampling_interval_seconds=args.interval,
         random_seed=args.seed,
-        start_time=datetime.now(timezone.utc).replace(tzinfo=None),
+        start_time=datetime.now(UTC).replace(tzinfo=None),
     )
     readings = simulator.generate_batch(args.steps)
 

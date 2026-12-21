@@ -1,2 +1,7 @@
 # Current simulator, CSV export, and unittest suite use only the Python standard library.
 # Add third-party dependencies after confirming compatibility in the project environment.
+streamlit>=1.40
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.5
+plotly>=5.20

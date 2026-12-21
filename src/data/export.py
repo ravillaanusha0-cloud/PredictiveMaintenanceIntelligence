@@ -1,8 +1,8 @@
 """Export sensor readings to CSV without third-party dependencies."""
 
 import csv
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 from src.data.validation import SensorReading
 
