@@ -1,72 +1,76 @@
-# Predictive Maintenance Intelligence System
+# Predictive Maintenance Intelligence
 
-An end-to-end portfolio project for industrial machine-health monitoring and predictive maintenance. This repository currently contains a working synthetic sensor simulator, data validation, CSV export, command-line demo, and automated tests. The ML, API, dashboard, database, explainability, and monitoring modules are planned for subsequent implementation; they are not represented as finished features.
+A Python and Streamlit dashboard for monitoring machine sensor data and flagging unusual readings. All data is **synthetic**.
 
-## What works in this version
+## Features
 
-- Creates a reproducible fleet of configurable virtual machines.
-- Generates timestamped temperature, vibration, pressure, rotational-speed, workload, and machine-age readings.
-- Validates identifiers, timestamps, numeric values, and configurable sanity bounds.
-- Exports generated readings to CSV using Python's standard library.
-- Runs automated unit tests without importing NumPy or pandas.
+- Sensor simulator for temperature, vibration, pressure, rotational speed, workload and machine age
+- Data validation and CSV export from the command line
+- Statistical anomaly detection using the median and Median Absolute Deviation (MAD)
+- Streamlit dashboard with Plotly charts:
+  - Fleet overview
+  - Individual machine monitoring
+  - Anomaly detection
+  - Dataset view
+- 18 unit tests
 
-All generated readings are synthetic. They are for software development and demonstration, not real industrial safety decisions. The degradation equations and validation bounds are illustrative assumptions, not calibrated physical models or certified operating limits.
+## How anomaly detection works
 
-## Requirements
+1. For each of the five sensor columns (all except machine age), a robust z-score is calculated: `0.6745 × |value − median| / MAD`.
+2. A reading's anomaly score is its highest score across the five sensors.
+3. Readings at or above the score quantile set by `contamination` (default 3%) are flagged.
 
-- Python 3.14 (the project was initially set up with Python 3.14.2)
-- Git (optional for local use)
-- No third-party packages are required for the current working simulator and tests.
+This flags the most unusual readings in a dataset. It does not predict machine failure.
 
-The wider planned stack includes pandas, NumPy, scikit-learn, Plotly, Streamlit, FastAPI, SQLAlchemy, MLflow, SHAP, pytest, Ruff, and Docker. Add and verify these in stages. On some Windows machines, Windows Application Control can block compiled NumPy DLLs even when installation succeeds; see `docs/windows_numpy_troubleshooting.md`.
+## Sample data
 
-## Quick start (Windows PowerShell)
+The included dataset has 1,200 readings from 100 simulated machines (12 readings each). With the default setting, 36 readings are flagged.
 
-From the repository folder:
+## Run it
 
-```powershell
-py -3.14 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-.\.venv\Scripts\python.exe -m src.cli --machines 100 --steps 12 --output data/sample/sensor_readings.csv
+```bash
+git clone https://github.com/ravillaanusha0-cloud/PredictiveMaintenanceIntelligence.git
+cd PredictiveMaintenanceIntelligence
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+# source .venv/bin/activate     # macOS or Linux
+pip install -r requirements.txt
+streamlit run Dashboard/app.py
 ```
 
-If you already have a `.venv`, do not recreate it unnecessarily. Run the commands with its Python executable.
+Generate new sample data:
 
-## Output
+```bash
+python -m src.cli --machines 100 --steps 12 --output data/sample/sensor_readings.csv
+```
 
-The CLI writes a CSV file with one row per machine per simulation step. With 100 machines and 12 steps, it produces 1,200 rows.
+Run the tests:
 
-## Repository map
+```bash
+python -m unittest discover -s tests -v
+```
 
-- `src/data/validation.py` — sensor-reading data model and validation
-- `src/data/simulator.py` — reproducible synthetic machine fleet and sensor generator
-- `src/data/export.py` — CSV export
-- `src/cli.py` — command-line demonstration
-- `tests/` — standard-library unit tests
-- `config/settings.yaml` — documented starting configuration
-- `docs/` — architecture, roadmap, data dictionary, and environment notes
+## Project structure
 
-## Development roadmap
+```text
+Dashboard/app.py                  Streamlit dashboard
+src/data/simulator.py             Synthetic sensor generator
+src/data/validation.py            Reading validation
+src/data/export.py                CSV export
+src/models/anomaly_detection.py   Median and MAD anomaly detection
+src/cli.py                        Command-line data generation
+tests/                            Unit tests
+docs/                             Project notes
+```
 
-1. Data ingestion, schemas, dataset provenance, and exploratory analysis.
-2. Failure classification with leakage-aware splits, calibration, threshold selection, and cost-sensitive evaluation.
-3. Anomaly detection with statistical baselines and Isolation Forest.
-4. Separate RUL regression using a suitable degradation dataset such as NASA C-MAPSS; do not fabricate RUL labels from AI4I.
-5. Explainability, maintenance prioritisation, and event history.
-6. Streamlit product interface and FastAPI prediction service.
-7. Persistence, MLflow tracking/registry, drift monitoring, tests, Docker, and CI.
-8. Reproducible experiments, screenshots, limitations, and portfolio documentation.
+## Limitations
 
-## Important modelling principles
+- The data and degradation rules are illustrative, not calibrated to real machines.
+- The share of flagged readings is set in advance, so some readings are flagged even in healthy data.
+- There is no labelled failure data, so detection accuracy has not been measured.
+- This is a portfolio project, not a safety system.
 
-- AI4I 2020 is suitable for failure classification and failure-mode experiments; understand its label definitions and limitations.
-- NASA C-MAPSS is a separate source for degradation/RUL work.
-- Do not use post-failure or maintenance-after-the-event information as prediction-time features.
-- Use time-aware validation when the data has temporal structure.
-- Report precision, recall, F1, PR-AUC, ROC-AUC where appropriate, confusion matrices, calibration, and the selected decision threshold.
-- Do not claim real-time factory deployment or industrial reliability from a synthetic demo.
+## Possible next steps
 
-## License and data
-
-The code in this project is provided for portfolio and educational development. Check the terms of each external dataset before redistributing it. Do not commit secrets, private data, or large raw datasets.
+- Failure classification on a labelled dataset
+- Comparison with Isolation Forest
